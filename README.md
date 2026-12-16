@@ -7,18 +7,33 @@
 
 ---
 
-## 两个版本
+## 平台版本
 
 | 平台 | 状态 | 目录 | 说明 |
 |---|---|---|---|
 | **Android** | ✅ 已发布 | [`android/`](android/) | 独立 App，不依赖电脑 |
-| **Desktop** | 🚧 待开发 | [`desktop/`](desktop/) | Windows / macOS / Linux，[规格文档](docs/DESKTOP-SPEC.md) |
+| **macOS** | [下载 1.2.4](https://github.com/CGIFM/clash-guard/releases/tag/macos-v1.2.4) | [`desktop/macos/`](desktop/macos/) | 原生菜单栏，适配 Clash Verge Rev / Mihomo |
+| **Windows / Linux** | 桌面规格 | [`desktop/`](desktop/) | [开发规格](docs/DESKTOP-SPEC.md) |
+
+macOS 菜单中选择「设置内网检测地址…」，填写域名或返回 HTTP 200 的 HTTPS 网页地址。默认留空，配置仅保存在本机。保存即开启，清空即关闭，关闭不会删除已有的系统代理例外。守卫会为当前网络服务补齐指定域名的系统代理例外，并在监测面板显示内网页面的检测结果。使用时需要连接公司网络或 VPN。
+
+### macOS 出口复检（1.2.4）
+
+五站优选只放行美国、日本、新加坡。守卫先测速，再临时切换候选，核对同组 Cloudflare trace、公网访问 Google 地图时的国家码与 gl 参数、Gemini 页面地区后缀和 Google 偏好页。匿名 GET 出现香港跳转、地区未知或超出范围时，复检失败并回退，候选暂停 10 分钟。全部失败时保留原线路并显示异常，无法保证此时出口合规。
+
+同节点、同公网 IP 的成功地区结果最多复用 90 秒。切换和 `--check` 始终重新检测。页面格式变化可能导致未验证。检测适用于五站组和直连，独立的 Antigravity 组仍按模型实际响应判断。其他分流组可能使用不同出口。
 
 ### 下载（Android）
 
 从 [Releases](https://github.com/CGIFM/clash-guard/releases) 下载 APK。
 
 > 首次打开需要在设置里填入 Clash 的控制器密钥，详见[使用说明](android/编译说明.md)。
+
+---
+
+### 打开 macOS 版
+
+此版本使用临时签名，未经 Apple 公证，首次打开时系统可能拦截。适用于 macOS 13 及以上，支持 Apple Silicon 和 Intel。保持 Clash Verge Rev 运行，打开解压后的 `Clash Guard.app`，在菜单栏点盾牌。首次运行会显示五站状态，勾选「自动切换」后开始守护。也可[从源码构建](desktop/README.md)。
 
 ---
 
@@ -36,6 +51,8 @@
 ---
 
 ## 核心能力
+
+以下功能按 Android 版说明。macOS 版提供五站检测、出口地区、节点测速、候选范围和自动故障切换。
 
 ### 1. 真实连通性检测，不是 ping
 
@@ -131,8 +148,8 @@ sh build.sh
 
 ### 桌面版
 
-**尚未开发。** 完整规格见 [`docs/DESKTOP-SPEC.md`](docs/DESKTOP-SPEC.md)，
-里面有技术选型建议、可复用的核心逻辑、以及手机版踩过的所有坑。
+在 Xcode 或 Command Line Tools 已安装的 Mac 上运行 `./desktop/macos/build.sh`，生成通用 `.app` 和 ZIP。
+运行 `./desktop/macos/test.sh` 执行核心测试。参见[桌面使用说明](desktop/README.md)。
 
 ---
 
@@ -145,7 +162,7 @@ clash-guard/
 │   ├── assets/index.html     界面（原生 HTML，无框架）
 │   ├── AndroidManifest.xml
 │   └── build.sh              纯命令行构建脚本
-├── desktop/                  桌面版（待开发）
+├── desktop/macos/            macOS 原生菜单栏版
 └── docs/
     ├── DESKTOP-SPEC.md       桌面版开发规格
     └── screenshot.jpg
@@ -153,12 +170,19 @@ clash-guard/
 
 ---
 
+## 迭代记录
+
+- 2026-12-02：加入原生 macOS 菜单栏版，支持 Clash Verge Rev、节点测速和五站故障切换。
+- v1.0.0：发布 Android 线路守卫。
+
+详见 [PROJECT_UPDATES.md](PROJECT_UPDATES.md)。
+
 ## 已知限制
 
 - **不能免 root 做透明代理**：`iptables` 需要 `CAP_NET_ADMIN`，Shizuku 的 shell 权限也做不到
 - **扫码不能自动设代理**：系统限制，见上文
 - **关联启动依赖「使用情况访问」权限**：被系统重置后会退化成进程检测，响应变慢
-- **主要针对 FlClash 测试**：标准 Clash API 理论上通用，但其他客户端未实测
+- Android 版主要针对 FlClash 测试。macOS 版已实测 Clash Verge Rev 的 Mihomo 内核。
 
 ---
 
